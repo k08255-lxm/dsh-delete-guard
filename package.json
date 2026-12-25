@@ -1,0 +1,89 @@
+{
+  "name": "dsh-delete-guard",
+  "version": "1.0.0",
+  "description": "Two-layer delete protection plugin for DeepSeek Harness (DSH): local destructive recursive-delete fuse + AI delete review using DSH configured provider models or optional Codex Native Guardian.",
+  "type": "module",
+  "main": "./index.js",
+  "icon": "./icon.svg",
+  "bin": {
+    "dsh-delete-guard": "./bin/dsh-delete-guard.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "bin",
+    "lib",
+    "scripts",
+    "src"
+  ],
+  "scripts": {
+    "build:client": "node ./scripts/build-client.mjs",
+    "check:client": "node ./scripts/build-client.mjs --check",
+    "test": "node ./scripts/build-client.mjs --check && node --test test/detector.test.mjs test/engine.test.mjs test/http-and-config.test.mjs test/client-bundle.test.mjs test/updater.test.mjs",
+    "build": "npm run build:client"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/k08255-lxm/dsh-delete-guard.git"
+  },
+  "homepage": "https://github.com/k08255-lxm/dsh-delete-guard#readme",
+  "bugs": {
+    "url": "https://github.com/k08255-lxm/dsh-delete-guard/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.2.1-rc.1 <0.4.0",
+      "profiles": [
+        "desktop",
+        "web"
+      ]
+    }
+  },
+  "meta": {
+    "title": "Delete Guard 防误删守卫",
+    "description": "DSH 双层删除防护：Layer 1 本地高危递归删除硬熔断 + Layer 2 可选 DSH 供应商模型或 Codex 审查模型。"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-llm": "*",
+    "@deepseek-ai/dsh-tools": "*"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "delete-guard",
+    "safety",
+    "guardian",
+    "auto-review"
+  ],
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,5 @@
+# DeepSeek Harness (DSH) bundle patch for dsh-delete-guard.
+# Restart DSH after updating host code. Remove the bundle to unload all hooks.
+- insert:
+    - id: delete-guard
+      name: "dsh-delete-guard"

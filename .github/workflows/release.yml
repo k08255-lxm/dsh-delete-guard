@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build client bundle and run tests
+        shell: pwsh
+        run: |
+          node ./scripts/build-client.mjs
+          npm test
+
+      - name: Package release archive and SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_NAME -match '^v') { $env:GITHUB_REF_NAME } else { 'v' + ((Get-Content package.json -Raw | ConvertFrom-Json).version) }
+          $outDir = Join-Path $PWD 'dist'
+          $stageDir = Join-Path $outDir 'stage'
+          if (Test-Path $outDir) { Remove-Item -LiteralPath $outDir -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+
+          $items = @('package.json', 'cordis.patch.yml', 'index.js', 'client.js', 'icon.svg', 'LICENSE', 'NOTICE', 'README.md', 'bin', 'lib', 'src', 'scripts')
+          foreach ($item in $items) {
+            Copy-Item -Path $item -Destination (Join-Path $stageDir $item) -Recurse -Force
+          }
+
+          $zipName = "dsh-delete-guard-$tag.zip"
+          $zipPath = Join-Path $outDir $zipName
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($stageDir, $zipPath)
+
+          $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $sumsPath = Join-Path $outDir 'SHA256SUMS.txt'
+          "$hash  $zipName`n" | Set-Content -LiteralPath $sumsPath -NoNewline -Encoding UTF8
+          Write-Output "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "ZIP_NAME=$zipName" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.zip
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = $env:RELEASE_TAG
+          $notes = @"
+          ## Delete Guard for DeepSeek Harness ($tag)
+
+          Built and attested via GitHub Actions.
+
+          ### Assets
+          - ``$($env:ZIP_NAME)`` — Complete plugin package (DSH host + built client.js + install scripts).
+          - ``SHA256SUMS.txt`` — SHA-256 checksum verified by the built-in manual updater.
+          "@
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag "dist/$($env:ZIP_NAME)" "dist/SHA256SUMS.txt" --clobber
+          } else {
+            gh release create $tag "dist/$($env:ZIP_NAME)" "dist/SHA256SUMS.txt" --title "Delete Guard for DSH $tag" --notes $notes
+          }

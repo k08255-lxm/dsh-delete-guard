@@ -1,0 +1,11 @@
+dsh-delete-guard
+Copyright 2026 Contributors
+
+This project incorporates and adapts concepts and lexical rules from:
+- agy-powertools-mods-delete-guard (Apache-2.0)
+  https://github.com/k08255-lxm/agy-powertools-mods-delete-guard
+- CarlosZ16420/gravity-guardian DestructiveCommandGuard (Apache-2.0)
+  https://github.com/CarlosZ16420/gravity-guardian
+- DeepSeek Harness (DSH) extension contracts & auto-review trust-boundary pattern
+  https://github.com/deepseek-ai/deepseek-harness
+- Optional external Codex Native Guardian reviewer binary (`ag-guardian-host.exe`, Apache-2.0, derived from openai/codex)
