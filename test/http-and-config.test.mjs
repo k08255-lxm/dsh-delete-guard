@@ -76,6 +76,19 @@ test('HTTP owner admission fails closed on missing/non-owner/rejected credential
 
   const rOk = makeMockRes();
   assert.equal(allowOwnerRequest({ connection: { admit: () => ({ peer: { principal: { kind: 'owner' } } }) } }, {}, rOk), true);
+
+  // Verify DSH 0.4.0+ colon key (`connection:authentication`) and 0.2.x-0.3.x dotted key (`connection.authentication`)
+  for (const authKey of ['connection:authentication', 'connection.authentication']) {
+    const mockCtx = {
+      inject(deps, cb) {
+        if (Array.isArray(deps) && deps.includes(authKey)) {
+          cb({ connection: { admit: () => ({ peer: { principal: { kind: 'owner' } } }) } });
+        }
+      },
+    };
+    const resScoped = makeMockRes();
+    assert.equal(allowOwnerRequest(mockCtx, {}, resScoped), true, `Expected admission via ${authKey}`);
+  }
 });
 
 test('HTTP API handlers serve status, config update, dry-run rule tester, and log clear', async () => {

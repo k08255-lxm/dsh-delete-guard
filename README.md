@@ -6,7 +6,7 @@
 
 ## 中文说明
 
-`dsh-delete-guard` 是面向 **DeepSeek Harness (DSH)** 的原生防误删安全插件（移植并增强自 [k08255-lxm/agy-powertools-mods-delete-guard](https://github.com/k08255-lxm/agy-powertools-mods-delete-guard)），通过 DSH 官方 `tools/pre-execute` 瀑布钩子提供**双层删除防护**，并支持在 Layer 2 中**可选使用 DSH 已配置的任意供应商模型**或 **Codex Native Guardian**。
+`dsh-delete-guard` 是面向 **DeepSeek Harness (DSH)** 的原生防误删安全插件（兼容 DSH `0.2.1-rc.1` ~ `0.3.0-rc.5` 及 `0.4.0-alpha.1+`，移植并增强自 [k08255-lxm/agy-powertools-mods-delete-guard](https://github.com/k08255-lxm/agy-powertools-mods-delete-guard)），通过 DSH 官方 `tools/pre-execute` 瀑布钩子提供**双层删除防护**，并支持在 Layer 2 中**可选使用 DSH 已配置的任意供应商模型**或 **Codex Native Guardian**。
 
 ### 核心特性
 
